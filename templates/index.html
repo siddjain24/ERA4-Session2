@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Counter - Understand How AI Models Count Text</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .text-area {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        .text-area:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #4facfe;
+        }
+
+        .result-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .token-count {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .explanation {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+        }
+
+        .breakdown {
+            background: #f1f8e9;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #4caf50;
+        }
+
+        .punctuation-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .punctuation-item {
+            background: #e8f5e8;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            color: #2e7d32;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #f44336;
+            margin: 15px 0;
+        }
+
+        .info-box {
+            background: #fff3e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .info-box h3 {
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+        }
+
+        .info-box li {
+            margin: 5px 0;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔤 Token Counter</h1>
+            <p>Understand how AI models count tokens in your text</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <h3>🤔 What are tokens?</h3>
+                <ul>
+                    <li><strong>Simple method:</strong> Counts words + punctuation marks (easy to understand)</li>
+                    <li><strong>GPT method:</strong> Uses advanced tokenization like AI models (more accurate)</li>
+                    <li><strong>Why different?</strong> AI models break words into smaller pieces called "subword tokens"</li>
+                </ul>
+            </div>
+
+            <div class="input-section">
+                <label for="text-input">Enter your paragraph:</label>
+                <textarea 
+                    id="text-input" 
+                    class="text-area" 
+                    placeholder="Type or paste your text here to see how many tokens it contains..."
+                ></textarea>
+                <button class="button" onclick="countTokens()">Count Tokens</button>
+            </div>
+
+            <div id="results" class="results">
+                <div class="result-card">
+                    <h3>📊 Token Analysis Results</h3>
+                    <div id="token-results"></div>
+                </div>
+
+                <div class="result-card">
+                    <h3>🔍 How the counting works:</h3>
+                    <div id="explanation"></div>
+                </div>
+
+                <div class="result-card">
+                    <h3>📝 Text Breakdown:</h3>
+                    <div id="breakdown"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function countTokens() {
+            const text = document.getElementById('text-input').value.trim();
+            const resultsDiv = document.getElementById('results');
+            const tokenResults = document.getElementById('token-results');
+            const explanation = document.getElementById('explanation');
+            const breakdown = document.getElementById('breakdown');
+
+            if (!text) {
+                alert('Please enter some text to analyze.');
+                return;
+            }
+
+            // Show loading
+            resultsDiv.style.display = 'block';
+            tokenResults.innerHTML = '<div class="loading">Analyzing your text...</div>';
+            explanation.innerHTML = '';
+            breakdown.innerHTML = '';
+
+            // Send request to Flask backend
+            fetch('/count_tokens', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `text=${encodeURIComponent(text)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    tokenResults.innerHTML = `<div class="error">${data.error}</div>`;
+                    return;
+                }
+
+                // Display results
+                tokenResults.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div class="token-count">${data.gpt_count}</div>
+                        <p style="color: #666; font-size: 1.1em;">Total GPT Tokens</p>
+                    </div>
+                    <div style="display: flex; justify-content: space-around; text-align: center;">
+                        <div>
+                            <div style="font-size: 1.5em; font-weight: bold; color: #4caf50;">${data.simple_count}</div>
+                            <p style="color: #666;">Simple Count</p>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.5em; font-weight: bold; color: #ff9800;">${data.word_count}</div>
+                            <p style="color: #666;">Words</p>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.5em; font-weight: bold; color: #2196f3;">${data.total_punctuation}</div>
+                            <p style="color: #666;">Punctuation</p>
+                        </div>
+                    </div>
+                `;
+
+                // Display explanation
+                explanation.innerHTML = `
+                    <div class="explanation">
+                        <strong>Simple Method:</strong> ${data.explanation.simple_method}
+                    </div>
+                    <div class="explanation">
+                        <strong>GPT Method:</strong> ${data.explanation.gpt_method}
+                    </div>
+                    <div class="explanation">
+                        <strong>Key Difference:</strong> ${data.explanation.difference}
+                    </div>
+                `;
+
+                // Display breakdown
+                let breakdownHTML = `
+                    <div class="breakdown">
+                        <strong>Words found:</strong> ${data.word_count}
+                    </div>
+                `;
+
+                if (Object.keys(data.punctuation_breakdown).length > 0) {
+                    breakdownHTML += `
+                        <div class="breakdown">
+                            <strong>Punctuation marks found:</strong>
+                            <div class="punctuation-list">
+                    `;
+                    
+                    for (const [mark, count] of Object.entries(data.punctuation_breakdown)) {
+                        breakdownHTML += `<span class="punctuation-item">"${mark}": ${count}</span>`;
+                    }
+                    
+                    breakdownHTML += `
+                            </div>
+                        </div>
+                    `;
+                }
+
+                breakdown.innerHTML = breakdownHTML;
+            })
+            .catch(error => {
+                tokenResults.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            });
+        }
+
+        // Allow Enter key to trigger counting
+        document.getElementById('text-input').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                countTokens();
+            }
+        });
+    </script>
+</body>
+</html>

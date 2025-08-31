@@ -1,0 +1,7 @@
+README.md
+pyproject.toml
+class_code.egg-info/PKG-INFO
+class_code.egg-info/SOURCES.txt
+class_code.egg-info/dependency_links.txt
+class_code.egg-info/requires.txt
+class_code.egg-info/top_level.txt
